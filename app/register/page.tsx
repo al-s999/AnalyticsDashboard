@@ -84,7 +84,9 @@ function RegisterForm() {
 
   const recaptchaRef = useRef<ReCAPTCHA>(null);
   const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
-  const isRecaptchaConfigured = Boolean(recaptchaSiteKey && recaptchaSiteKey.length > 5);
+  // Dinonaktifkan sementara sampai domain Vercel terdaftar di Google reCAPTCHA Admin Console
+  // const isRecaptchaConfigured = Boolean(recaptchaSiteKey && recaptchaSiteKey.length > 5);
+  const isRecaptchaConfigured = false;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

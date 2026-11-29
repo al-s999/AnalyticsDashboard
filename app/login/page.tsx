@@ -33,7 +33,9 @@ function LoginFormInner() {
   const searchParams = useSearchParams();
 
   const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
-  const isRecaptchaConfigured = Boolean(recaptchaSiteKey && recaptchaSiteKey.length > 5);
+  // Dinonaktifkan sementara sampai domain Vercel terdaftar di Google reCAPTCHA Admin Console
+  // const isRecaptchaConfigured = Boolean(recaptchaSiteKey && recaptchaSiteKey.length > 5);
+  const isRecaptchaConfigured = false;
 
   // Jika sudah login, langsung alihkan ke halaman dashboard sesuai role
   useEffect(() => {
