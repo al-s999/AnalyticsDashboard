@@ -100,7 +100,9 @@ export async function syncTaskSessionsProgress(
   supabase: ReturnType<typeof getSupabaseAdminClient>,
   rawTasks: any[]
 ): Promise<void> {
-  const tasksWithSession = rawTasks.filter((t) => Boolean(t?.session_id));
+  const tasksWithSession = rawTasks.filter(
+    (t) => Boolean(t?.session_id) && t.session_status !== "finished"
+  );
   if (tasksWithSession.length === 0) return;
 
   const sessionIds = Array.from(new Set(tasksWithSession.map((t) => t.session_id)));

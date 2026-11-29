@@ -137,7 +137,9 @@ export default function TeacherGroupsPage() {
   const [newGroupName, setNewGroupName] = useState("");
   const [newGroupLevel, setNewGroupLevel] = useState<"SD" | "SMP" | "SMA" | "SMK">("SMA");
   const [newGroupGrade, setNewGroupGrade] = useState("Kelas 10");
-  const [newGroupSubjects, setNewGroupSubjects] = useState<string[]>(["Matematika Wajib"]);
+  const [newGroupSubjects, setNewGroupSubjects] = useState<string[]>([]);
+  const [subjectInput, setSubjectInput] = useState("");
+  const [isSubjectDropdownOpen, setIsSubjectDropdownOpen] = useState(false);
   const [newGroupYear, setNewGroupYear] = useState("2025/2026 Ganjil");
 
   // Muat grup milik guru yang sedang login dari Supabase /api/groups
@@ -547,6 +549,11 @@ export default function TeacherGroupsPage() {
       return;
     }
 
+    if (newGroupSubjects.length === 0) {
+      toast.error("Minimal pilih atau isi 1 mata pelajaran");
+      return;
+    }
+
     try {
       const res = await fetch("/api/groups", {
         method: "POST",
@@ -555,7 +562,7 @@ export default function TeacherGroupsPage() {
           name: newGroupName.trim(),
           level: newGroupLevel,
           grade: newGroupGrade,
-          subjects: newGroupSubjects.length > 0 ? newGroupSubjects : ["Matematika Wajib"],
+          subjects: newGroupSubjects,
           creatorId: user?.id
         })
       });
@@ -566,7 +573,8 @@ export default function TeacherGroupsPage() {
         setSelectedGroupId(data.group.id);
         setIsCreateGroupOpen(false);
         setNewGroupName("");
-        setNewGroupSubjects(["Matematika Wajib"]);
+        setNewGroupSubjects([]);
+        setSubjectInput("");
         toast.success(`Kelas "${data.group.name}" berhasil dibuat di database!`);
         return;
       }
@@ -747,433 +755,433 @@ export default function TeacherGroupsPage() {
         </div>
       )}
 
-          {/* Student Roster Section (Seperti di Dashboard Guru) */}
-          <Card className="rounded-2xl border shadow-sm overflow-hidden gap-0 py-0">
-            <CardHeader className="px-4 py-3 border-b flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-              <div>
-                <CardTitle className="text-base font-bold flex items-center gap-2">
-                  <Users className="w-4 h-4 text-orange-600" />
-                  Daftar Siswa
-                </CardTitle>
-              </div>
+      {/* Student Roster Section (Seperti di Dashboard Guru) */}
+      <Card className="rounded-2xl border shadow-sm overflow-hidden gap-0 py-0">
+        <CardHeader className="px-4 py-3 border-b flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <CardTitle className="text-base font-bold flex items-center gap-2">
+              <Users className="w-4 h-4 text-orange-600" />
+              Daftar Siswa
+            </CardTitle>
+          </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="relative w-full sm:w-48 lg:w-56">
-                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-                  <Input
-                    placeholder="Cari..."
-                    value={searchStudentTerm}
-                    onChange={(e) => setSearchStudentTerm(e.target.value)}
-                    className="pl-8 h-8 text-xs rounded-xl"
-                  />
-                </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-full sm:w-48 lg:w-56">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+              <Input
+                placeholder="Cari..."
+                value={searchStudentTerm}
+                onChange={(e) => setSearchStudentTerm(e.target.value)}
+                className="pl-8 h-8 text-xs rounded-xl"
+              />
+            </div>
 
-                {/* Filter Status */}
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="h-8 w-32 text-xs rounded-xl bg-background border-muted-foreground/20">
-                    <SelectValue placeholder="Status" />
-                  </SelectTrigger>
-                  <SelectContent className="rounded-xl">
-                    <SelectItem value="all" className="text-xs">Semua Status</SelectItem>
-                    <SelectItem value="baik" className="text-xs text-emerald-600">Baik</SelectItem>
-                    <SelectItem value="cukup" className="text-xs text-blue-600">Cukup</SelectItem>
-                    <SelectItem value="kurang" className="text-xs text-rose-600">Kurang</SelectItem>
-                  </SelectContent>
-                </Select>
+            {/* Filter Status */}
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="h-8 w-32 text-xs rounded-xl bg-background border-muted-foreground/20">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent className="rounded-xl">
+                <SelectItem value="all" className="text-xs">Semua Status</SelectItem>
+                <SelectItem value="baik" className="text-xs text-emerald-600">Baik</SelectItem>
+                <SelectItem value="cukup" className="text-xs text-blue-600">Cukup</SelectItem>
+                <SelectItem value="kurang" className="text-xs text-rose-600">Kurang</SelectItem>
+              </SelectContent>
+            </Select>
 
-                {/* Filter Progres */}
-                <Select value={progressFilter} onValueChange={setProgressFilter}>
-                  <SelectTrigger className="h-8 w-36 text-xs rounded-xl bg-background border-muted-foreground/20">
-                    <SelectValue placeholder="Progres" />
-                  </SelectTrigger>
-                  <SelectContent className="rounded-xl">
-                    <SelectItem value="all" className="text-xs">Semua Progres</SelectItem>
-                    <SelectItem value="selesai" className="text-xs">Selesai</SelectItem>
-                    <SelectItem value="belum" className="text-xs">Belum Selesai</SelectItem>
-                  </SelectContent>
-                </Select>
+            {/* Filter Progres */}
+            <Select value={progressFilter} onValueChange={setProgressFilter}>
+              <SelectTrigger className="h-8 w-36 text-xs rounded-xl bg-background border-muted-foreground/20">
+                <SelectValue placeholder="Progres" />
+              </SelectTrigger>
+              <SelectContent className="rounded-xl">
+                <SelectItem value="all" className="text-xs">Semua Progres</SelectItem>
+                <SelectItem value="selesai" className="text-xs">Selesai</SelectItem>
+                <SelectItem value="belum" className="text-xs">Belum Selesai</SelectItem>
+              </SelectContent>
+            </Select>
 
-                {(statusFilter !== "all" || progressFilter !== "all" || searchStudentTerm) && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => {
-                      setStatusFilter("all");
-                      setProgressFilter("all");
-                      setSearchStudentTerm("");
-                    }}
-                    className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground rounded-xl"
-                    title="Reset Filter"
-                  >
-                    Reset
-                  </Button>
-                )}
-
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    setAddStudentInitialTab("qr");
-                    setIsAddStudentOpen(true);
-                  }}
-                  className="h-8 text-xs rounded-xl gap-1 shrink-0"
-                >
-                  <QrCode className="w-3.5 h-3.5 text-orange-600" />
-                  <span>Scan QR</span>
-                </Button>
-              </div>
-            </CardHeader>
-
-            {selectedStudents.length > 0 && (
-              <div className="px-4 py-2.5 border-b bg-orange-50/70 dark:bg-orange-950/20 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Badge
-                    variant="secondary"
-                    className="text-xs font-semibold bg-orange-100 text-orange-800 dark:bg-orange-900/60 dark:text-orange-200"
-                  >
-                    {selectedStudents.length} siswa dipilih
-                  </Badge>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setSelectedStudentIds([])}
-                    className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground rounded-lg gap-1"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                    <span>Batal</span>
-                  </Button>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  {areAllSelectedRemedial && (
-                    <Button
-                      size="sm"
-                      asChild
-                      className="h-8 px-3 text-xs rounded-xl gap-1.5 bg-orange-600 hover:bg-orange-700 text-white"
-                    >
-                      <Link
-                        href={`/tasks?remedial=1&groupId=${encodeURIComponent(
-                          currentGroup?.id || ""
-                        )}&studentIds=${encodeURIComponent(
-                          remedialSelectedStudents.map((s) => s.id).join(",")
-                        )}`}
-                      >
-                        <Send className="w-3.5 h-3.5" />
-                        <span>Beri Remedial</span>
-                      </Link>
-                    </Button>
-                  )}
-
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    disabled={isBulkDeleting}
-                    onClick={handleBulkRemoveStudents}
-                    className="h-8 px-3 text-xs rounded-xl gap-1.5"
-                  >
-                    {isBulkDeleting ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Trash2 className="w-3.5 h-3.5" />
-                    )}
-                    <span>Hapus</span>
-                  </Button>
-                </div>
-              </div>
+            {(statusFilter !== "all" || progressFilter !== "all" || searchStudentTerm) && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setStatusFilter("all");
+                  setProgressFilter("all");
+                  setSearchStudentTerm("");
+                }}
+                className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground rounded-xl"
+                title="Reset Filter"
+              >
+                Reset
+              </Button>
             )}
 
-            <CardContent className="p-0">
-              {isLoadingGroups || (isLoadingMembers && paginatedStudents.length === 0) ? (
-                <div className="p-4 space-y-3">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <div key={i} className="flex items-center justify-between gap-4 py-2 border-b last:border-b-0">
-                      <div className="flex items-center gap-3">
-                        <Skeleton className="h-4 w-4 rounded" />
-                        <Skeleton className="h-8 w-8 rounded-full" />
-                        <div className="space-y-1.5">
-                          <Skeleton className="h-3.5 w-32" />
-                          <Skeleton className="h-3 w-20" />
-                        </div>
-                      </div>
-                      <Skeleton className="h-4 w-20" />
-                      <Skeleton className="h-4 w-14" />
-                      <Skeleton className="h-5 w-16 rounded-full" />
-                      <Skeleton className="h-7 w-7 rounded-lg" />
-                    </div>
-                  ))}
-                </div>
-              ) : !currentGroup ? (
-                <div className="p-12 text-center space-y-3">
-                  <div className="w-12 h-12 rounded-2xl bg-orange-100 dark:bg-orange-950/60 text-orange-600 mx-auto flex items-center justify-center">
-                    <Users className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-sm">Belum Ada Kelas</h4>
-                    <p className="text-xs text-muted-foreground max-w-sm mx-auto mt-1">
-                      Anda belum memiliki kelas. Buat kelas terlebih dahulu untuk mulai menambahkan dan memantau siswa.
-                    </p>
-                  </div>
-                  <Button
-                    onClick={() => setIsCreateGroupOpen(true)}
-                    className="rounded-xl text-xs bg-orange-600 hover:bg-orange-700 text-white"
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setAddStudentInitialTab("qr");
+                setIsAddStudentOpen(true);
+              }}
+              className="h-8 text-xs rounded-xl gap-1 shrink-0"
+            >
+              <QrCode className="w-3.5 h-3.5 text-orange-600" />
+              <span>Scan QR</span>
+            </Button>
+          </div>
+        </CardHeader>
+
+        {selectedStudents.length > 0 && (
+          <div className="px-4 py-2.5 border-b bg-orange-50/70 dark:bg-orange-950/20 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Badge
+                variant="secondary"
+                className="text-xs font-semibold bg-orange-100 text-orange-800 dark:bg-orange-900/60 dark:text-orange-200"
+              >
+                {selectedStudents.length} siswa dipilih
+              </Badge>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setSelectedStudentIds([])}
+                className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground rounded-lg gap-1"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Batal</span>
+              </Button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {areAllSelectedRemedial && (
+                <Button
+                  size="sm"
+                  asChild
+                  className="h-8 px-3 text-xs rounded-xl gap-1.5 bg-orange-600 hover:bg-orange-700 text-white"
+                >
+                  <Link
+                    href={`/tasks?remedial=1&groupId=${encodeURIComponent(
+                      currentGroup?.id || ""
+                    )}&studentIds=${encodeURIComponent(
+                      remedialSelectedStudents.map((s) => s.id).join(",")
+                    )}`}
                   >
-                    <Plus className="w-3.5 h-3.5 mr-1.5" /> Buat Kelas
-                  </Button>
-                </div>
-              ) : paginatedStudents.length === 0 ? (
-                <div className="p-12 text-center space-y-3">
-                  <div className="w-12 h-12 rounded-2xl bg-orange-100 dark:bg-orange-950/60 text-orange-600 mx-auto flex items-center justify-center">
-                    <UserPlus className="w-6 h-6" />
+                    <Send className="w-3.5 h-3.5" />
+                    <span>Beri Remedial</span>
+                  </Link>
+                </Button>
+              )}
+
+              <Button
+                size="sm"
+                variant="destructive"
+                disabled={isBulkDeleting}
+                onClick={handleBulkRemoveStudents}
+                className="h-8 px-3 text-xs rounded-xl gap-1.5"
+              >
+                {isBulkDeleting ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Trash2 className="w-3.5 h-3.5" />
+                )}
+                <span>Hapus</span>
+              </Button>
+            </div>
+          </div>
+        )}
+
+        <CardContent className="p-0">
+          {isLoadingGroups || (isLoadingMembers && paginatedStudents.length === 0) ? (
+            <div className="p-4 space-y-3">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="flex items-center justify-between gap-4 py-2 border-b last:border-b-0">
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="h-4 w-4 rounded" />
+                    <Skeleton className="h-8 w-8 rounded-full" />
+                    <div className="space-y-1.5">
+                      <Skeleton className="h-3.5 w-32" />
+                      <Skeleton className="h-3 w-20" />
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="font-semibold text-sm">Belum Ada Siswa</h4>
-                    <p className="text-xs text-muted-foreground max-w-sm mx-auto mt-1">
-                      {searchStudentTerm || statusFilter !== "all" || progressFilter !== "all"
-                        ? `Tidak ada siswa yang sesuai dengan filter yang dipilih.`
-                        : "Klik tombol di bawah untuk memasukkan siswa dengan mengetik username atau memindai QR code profil siswa."}
-                    </p>
-                  </div>
-                  {!searchStudentTerm && statusFilter === "all" && progressFilter === "all" && (
-                    <Button
-                      onClick={() => {
-                        setAddStudentInitialTab("search");
-                        setIsAddStudentOpen(true);
-                      }}
-                      className="rounded-xl text-xs bg-orange-600 hover:bg-orange-700 text-white"
-                    >
-                      <UserPlus className="w-3.5 h-3.5 mr-1.5" /> Tambah Siswa
-                    </Button>
-                  )}
+                  <Skeleton className="h-4 w-20" />
+                  <Skeleton className="h-4 w-14" />
+                  <Skeleton className="h-5 w-16 rounded-full" />
+                  <Skeleton className="h-7 w-7 rounded-lg" />
                 </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow className="hover:bg-transparent bg-muted/40">
-                        <TableHead className="w-10 py-2 pl-4 pr-1">
+              ))}
+            </div>
+          ) : !currentGroup ? (
+            <div className="p-12 text-center space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-orange-100 dark:bg-orange-950/60 text-orange-600 mx-auto flex items-center justify-center">
+                <Users className="w-6 h-6" />
+              </div>
+              <div>
+                <h4 className="font-semibold text-sm">Belum Ada Kelas</h4>
+                <p className="text-xs text-muted-foreground max-w-sm mx-auto mt-1">
+                  Anda belum memiliki kelas. Buat kelas terlebih dahulu untuk mulai menambahkan dan memantau siswa.
+                </p>
+              </div>
+              <Button
+                onClick={() => setIsCreateGroupOpen(true)}
+                className="rounded-xl text-xs bg-orange-600 hover:bg-orange-700 text-white"
+              >
+                <Plus className="w-3.5 h-3.5 mr-1.5" /> Buat Kelas
+              </Button>
+            </div>
+          ) : paginatedStudents.length === 0 ? (
+            <div className="p-12 text-center space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-orange-100 dark:bg-orange-950/60 text-orange-600 mx-auto flex items-center justify-center">
+                <UserPlus className="w-6 h-6" />
+              </div>
+              <div>
+                <h4 className="font-semibold text-sm">Belum Ada Siswa</h4>
+                <p className="text-xs text-muted-foreground max-w-sm mx-auto mt-1">
+                  {searchStudentTerm || statusFilter !== "all" || progressFilter !== "all"
+                    ? `Tidak ada siswa yang sesuai dengan filter yang dipilih.`
+                    : "Klik tombol di bawah untuk memasukkan siswa dengan mengetik username atau memindai QR code profil siswa."}
+                </p>
+              </div>
+              {!searchStudentTerm && statusFilter === "all" && progressFilter === "all" && (
+                <Button
+                  onClick={() => {
+                    setAddStudentInitialTab("search");
+                    setIsAddStudentOpen(true);
+                  }}
+                  className="rounded-xl text-xs bg-orange-600 hover:bg-orange-700 text-white"
+                >
+                  <UserPlus className="w-3.5 h-3.5 mr-1.5" /> Tambah Siswa
+                </Button>
+              )}
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent bg-muted/40">
+                    <TableHead className="w-10 py-2 pl-4 pr-1">
+                      <Checkbox
+                        aria-label="Pilih semua siswa di halaman ini"
+                        checked={
+                          isAllCurrentPageSelected
+                            ? true
+                            : isSomeCurrentPageSelected
+                              ? "indeterminate"
+                              : false
+                        }
+                        onCheckedChange={(checked) => handleToggleSelectAll(checked === true)}
+                      />
+                    </TableHead>
+                    <TableHead className="font-semibold text-xs py-2 pl-2">Nama Siswa</TableHead>
+                    <TableHead className="font-semibold text-xs py-2">Progres</TableHead>
+                    <TableHead className="font-semibold text-xs py-2">Rata-rata</TableHead>
+                    <TableHead className="font-semibold text-xs py-2">Status</TableHead>
+                    <TableHead className="font-semibold text-xs py-2 pr-5 w-16 text-center">Aksi</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {paginatedStudents.map((student) => {
+                    const score = student.predictedExamScore ?? student.accuracyRate;
+                    const pendingTasks = Math.max(0, student.totalAssignedTasks - student.completedTasksCount);
+                    const isSelesai = score >= 75;
+                    const isSelected = selectedStudentIds.includes(student.id);
+                    const isProgresSelesai = pendingTasks === 0 && student.totalAssignedTasks > 0;
+                    const progressPercent =
+                      student.totalAssignedTasks > 0
+                        ? Math.min(
+                          100,
+                          Math.round(
+                            (student.completedTasksCount / student.totalAssignedTasks) * 100
+                          )
+                        )
+                        : 0;
+
+                    return (
+                      <TableRow
+                        key={student.id}
+                        data-state={isSelected ? "selected" : undefined}
+                        className={`hover:bg-muted/30 transition-colors cursor-pointer ${isSelected ? "bg-orange-50/40 dark:bg-orange-950/15" : ""
+                          }`}
+                        onClick={() =>
+                          router.push(`/students/${encodeURIComponent(student.id)}`)
+                        }
+                      >
+                        {/* Checkbox Pilihan */}
+                        <TableCell
+                          className="py-3 pl-4 pr-1 w-10"
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <Checkbox
-                            aria-label="Pilih semua siswa di halaman ini"
-                            checked={
-                              isAllCurrentPageSelected
-                                ? true
-                                : isSomeCurrentPageSelected
-                                  ? "indeterminate"
-                                  : false
+                            aria-label={`Pilih ${student.fullname}`}
+                            checked={isSelected}
+                            onCheckedChange={(checked) =>
+                              handleToggleSelectStudent(student.id, checked === true)
                             }
-                            onCheckedChange={(checked) => handleToggleSelectAll(checked === true)}
                           />
-                        </TableHead>
-                        <TableHead className="font-semibold text-xs py-2 pl-2">Nama Siswa</TableHead>
-                        <TableHead className="font-semibold text-xs py-2">Progres</TableHead>
-                        <TableHead className="font-semibold text-xs py-2">Rata-rata</TableHead>
-                        <TableHead className="font-semibold text-xs py-2">Status</TableHead>
-                        <TableHead className="font-semibold text-xs py-2 pr-5 w-16 text-center">Aksi</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {paginatedStudents.map((student) => {
-                        const score = student.predictedExamScore ?? student.accuracyRate;
-                        const pendingTasks = Math.max(0, student.totalAssignedTasks - student.completedTasksCount);
-                        const isSelesai = score >= 75;
-                        const isSelected = selectedStudentIds.includes(student.id);
-                        const isProgresSelesai = pendingTasks === 0 && student.totalAssignedTasks > 0;
-                        const progressPercent =
-                          student.totalAssignedTasks > 0
-                            ? Math.min(
-                              100,
-                              Math.round(
-                                (student.completedTasksCount / student.totalAssignedTasks) * 100
-                              )
-                            )
-                            : 0;
+                        </TableCell>
 
-                        return (
-                          <TableRow
-                            key={student.id}
-                            data-state={isSelected ? "selected" : undefined}
-                            className={`hover:bg-muted/30 transition-colors cursor-pointer ${isSelected ? "bg-orange-50/40 dark:bg-orange-950/15" : ""
-                              }`}
-                            onClick={() =>
-                              router.push(`/students/${encodeURIComponent(student.id)}`)
-                            }
-                          >
-                            {/* Checkbox Pilihan */}
-                            <TableCell
-                              className="py-3 pl-4 pr-1 w-10"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <Checkbox
-                                aria-label={`Pilih ${student.fullname}`}
-                                checked={isSelected}
-                                onCheckedChange={(checked) =>
-                                  handleToggleSelectStudent(student.id, checked === true)
-                                }
-                              />
-                            </TableCell>
-
-                            {/* Nama Siswa */}
-                            <TableCell className="pl-2 py-3">
-                              <div className="flex items-center gap-3">
-                                <Avatar className="size-8 border">
-                                  <AvatarImage src={student.avatarUrl} alt={student.fullname} />
-                                  <AvatarFallback className="text-xs bg-orange-100 text-orange-700">
-                                    {student.fullname.slice(0, 2).toUpperCase()}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <div className="min-w-0">
-                                  <div className="font-semibold text-xs text-foreground truncate">
-                                    {student.fullname}
-                                  </div>
-                                  <div className="text-[11px] text-muted-foreground truncate">
-                                    @{student.username}
-                                  </div>
-                                </div>
+                        {/* Nama Siswa */}
+                        <TableCell className="pl-2 py-3">
+                          <div className="flex items-center gap-3">
+                            <Avatar className="size-8 border">
+                              <AvatarImage src={student.avatarUrl} alt={student.fullname} />
+                              <AvatarFallback className="text-xs bg-orange-100 text-orange-700">
+                                {student.fullname.slice(0, 2).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="min-w-0">
+                              <div className="font-semibold text-xs text-foreground truncate">
+                                {student.fullname}
                               </div>
-                            </TableCell>
-
-                            {/* Progres Tugas (Selesai atau Belum Selesai) */}
-                            <TableCell className="py-3 text-xs">
-                              <div className="flex flex-col gap-1.5">
-                                <div className="flex items-center gap-2">
-                                  <span className="font-semibold text-foreground">
-                                    {student.completedTasksCount}/{student.totalAssignedTasks}
-                                  </span>
-                                  {isProgresSelesai ? (
-                                    <Badge
-                                      variant="outline"
-                                      className="text-[10px] font-medium py-0 px-1.5 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
-                                    >
-                                      Selesai
-                                    </Badge>
-                                  ) : (
-                                    <Badge
-                                      variant="outline"
-                                      className="text-[10px] font-medium py-0 px-1.5 bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
-                                    >
-                                      Belum Selesai
-                                    </Badge>
-                                  )}
-                                </div>
+                              <div className="text-[11px] text-muted-foreground truncate">
+                                @{student.username}
                               </div>
-                            </TableCell>
+                            </div>
+                          </div>
+                        </TableCell>
 
-                            {/* Rata-rata */}
-                            <TableCell className="py-3 text-xs">
+                        {/* Progres Tugas (Selesai atau Belum Selesai) */}
+                        <TableCell className="py-3 text-xs">
+                          <div className="flex flex-col gap-1.5">
+                            <div className="flex items-center gap-2">
                               <span className="font-semibold text-foreground">
-                                {score}{" "}
-                                <span className={isSelesai ? "text-muted-foreground font-normal" : "text-rose-600 dark:text-rose-400 font-normal"}>
-                                </span>
+                                {student.completedTasksCount}/{student.totalAssignedTasks}
                               </span>
-                            </TableCell>
-
-                            {/* Status Nilai (Baik / Cukup / Kurang) */}
-                            <TableCell className="py-3">
-                              {score >= 75 ? (
+                              {isProgresSelesai ? (
                                 <Badge
-                                  className="text-[10px] font-medium py-0 px-2 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
+                                  variant="outline"
+                                  className="text-[10px] font-medium py-0 px-1.5 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
                                 >
-                                  Baik
-                                </Badge>
-                              ) : score >= 65 ? (
-                                <Badge
-                                  className="text-[10px] font-medium py-0 px-2 bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20"
-                                >
-                                  Cukup
+                                  Selesai
                                 </Badge>
                               ) : (
                                 <Badge
-                                  className="text-[10px] font-medium py-0 px-2 bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20"
+                                  variant="outline"
+                                  className="text-[10px] font-medium py-0 px-1.5 bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
                                 >
-                                  Kurang
+                                  Belum Selesai
                                 </Badge>
                               )}
-                            </TableCell>
+                            </div>
+                          </div>
+                        </TableCell>
 
-                            {/* Aksi (Hanya Titik Tiga, Opsi Kondisional di Dalam Dropdown) */}
-                            <TableCell className="py-3 pr-5 text-center" onClick={(e) => e.stopPropagation()}>
-                              <div className="flex justify-center">
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <Button
-                                      variant="ghost"
-                                      size="icon"
-                                      className="size-7 text-muted-foreground hover:text-foreground rounded-lg"
+                        {/* Rata-rata */}
+                        <TableCell className="py-3 text-xs">
+                          <span className="font-semibold text-foreground">
+                            {score}{" "}
+                            <span className={isSelesai ? "text-muted-foreground font-normal" : "text-rose-600 dark:text-rose-400 font-normal"}>
+                            </span>
+                          </span>
+                        </TableCell>
+
+                        {/* Status Nilai (Baik / Cukup / Kurang) */}
+                        <TableCell className="py-3">
+                          {score >= 75 ? (
+                            <Badge
+                              className="text-[10px] font-medium py-0 px-2 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
+                            >
+                              Baik
+                            </Badge>
+                          ) : score >= 65 ? (
+                            <Badge
+                              className="text-[10px] font-medium py-0 px-2 bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20"
+                            >
+                              Cukup
+                            </Badge>
+                          ) : (
+                            <Badge
+                              className="text-[10px] font-medium py-0 px-2 bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20"
+                            >
+                              Kurang
+                            </Badge>
+                          )}
+                        </TableCell>
+
+                        {/* Aksi (Hanya Titik Tiga, Opsi Kondisional di Dalam Dropdown) */}
+                        <TableCell className="py-3 pr-5 text-center" onClick={(e) => e.stopPropagation()}>
+                          <div className="flex justify-center">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="size-7 text-muted-foreground hover:text-foreground rounded-lg"
+                                >
+                                  <MoreHorizontal className="size-4" />
+                                  <span className="sr-only">Menu aksi</span>
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-44 rounded-xl">
+                                <DropdownMenuItem asChild>
+                                  <Link
+                                    href={`/students/${encodeURIComponent(
+                                      student.id
+                                    )}`}
+                                    className="cursor-pointer flex items-center gap-2 text-xs"
+                                  >
+                                    <Eye className="size-3.5 text-muted-foreground" />
+                                    <span>Detail Siswa</span>
+                                  </Link>
+                                </DropdownMenuItem>
+
+                                {/* Opsi Remedial jika status remedial */}
+                                {!isSelesai && (
+                                  <DropdownMenuItem asChild>
+                                    <Link
+                                      href={`/tasks?remedial=1&groupId=${encodeURIComponent(
+                                        currentGroup?.id || ""
+                                      )}&studentIds=${encodeURIComponent(student.id)}`}
+                                      className="cursor-pointer flex items-center gap-2 text-xs text-orange-600 focus:text-orange-600 focus:bg-orange-50 dark:focus:bg-orange-950/40"
                                     >
-                                      <MoreHorizontal className="size-4" />
-                                      <span className="sr-only">Menu aksi</span>
-                                    </Button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="end" className="w-44 rounded-xl">
-                                    <DropdownMenuItem asChild>
-                                      <Link
-                                        href={`/students/${encodeURIComponent(
-                                          student.id
-                                        )}`}
-                                        className="cursor-pointer flex items-center gap-2 text-xs"
-                                      >
-                                        <Eye className="size-3.5 text-muted-foreground" />
-                                        <span>Detail Siswa</span>
-                                      </Link>
-                                    </DropdownMenuItem>
+                                      <Send className="size-3.5 text-orange-600" />
+                                      <span>Beri Remedial</span>
+                                    </Link>
+                                  </DropdownMenuItem>
+                                )}
 
-                                    {/* Opsi Remedial jika status remedial */}
-                                    {!isSelesai && (
-                                      <DropdownMenuItem asChild>
-                                        <Link
-                                          href={`/tasks?remedial=1&groupId=${encodeURIComponent(
-                                            currentGroup?.id || ""
-                                          )}&studentIds=${encodeURIComponent(student.id)}`}
-                                          className="cursor-pointer flex items-center gap-2 text-xs text-orange-600 focus:text-orange-600 focus:bg-orange-50 dark:focus:bg-orange-950/40"
-                                        >
-                                          <Send className="size-3.5 text-orange-600" />
-                                          <span>Beri Remedial</span>
-                                        </Link>
-                                      </DropdownMenuItem>
-                                    )}
+                                {/* Opsi Ingatkan jika ada tugas belum selesai */}
+                                {pendingTasks > 0 && (
+                                  <DropdownMenuItem
+                                    onClick={() =>
+                                      handleSendReminder(student.id, student.fullname, pendingTasks)
+                                    }
+                                    className="cursor-pointer flex items-center gap-2 text-xs text-amber-600 focus:text-amber-600 focus:bg-amber-50 dark:focus:bg-amber-950/40"
+                                  >
+                                    <Bell className="size-3.5 text-amber-600" />
+                                    <span>Ingatkan Tugas ({pendingTasks})</span>
+                                  </DropdownMenuItem>
+                                )}
 
-                                    {/* Opsi Ingatkan jika ada tugas belum selesai */}
-                                    {pendingTasks > 0 && (
-                                      <DropdownMenuItem
-                                        onClick={() =>
-                                          handleSendReminder(student.id, student.fullname, pendingTasks)
-                                        }
-                                        className="cursor-pointer flex items-center gap-2 text-xs text-amber-600 focus:text-amber-600 focus:bg-amber-50 dark:focus:bg-amber-950/40"
-                                      >
-                                        <Bell className="size-3.5 text-amber-600" />
-                                        <span>Ingatkan Tugas ({pendingTasks})</span>
-                                      </DropdownMenuItem>
-                                    )}
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  onClick={() => handleRemoveStudent(student.id, student.fullname)}
+                                  className="cursor-pointer flex items-center gap-2 text-xs text-rose-600 focus:text-rose-600 focus:bg-rose-50 dark:focus:bg-rose-950/40"
+                                >
+                                  <Trash2 className="size-3.5" />
+                                  <span>Hapus</span>
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          )}
 
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem
-                                      onClick={() => handleRemoveStudent(student.id, student.fullname)}
-                                      className="cursor-pointer flex items-center gap-2 text-xs text-rose-600 focus:text-rose-600 focus:bg-rose-50 dark:focus:bg-rose-950/40"
-                                    >
-                                      <Trash2 className="size-3.5" />
-                                      <span>Hapus</span>
-                                    </DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </TableBody>
-                  </Table>
-                </div>
-              )}
-
-              {totalFilteredStudents > 0 && (
-                <TablePagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  isLoading={isLoadingMembers}
-                  onPageChange={setCurrentPage}
-                />
-              )}
-            </CardContent>
-          </Card>
+          {totalFilteredStudents > 0 && (
+            <TablePagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              isLoading={isLoadingMembers}
+              onPageChange={setCurrentPage}
+            />
+          )}
+        </CardContent>
+      </Card>
 
       {/* DIALOG 1: TAMBAH SISWA (KETIK USERNAME / SCAN QR) */}
       {currentGroup && (
@@ -1218,7 +1226,7 @@ export default function TeacherGroupsPage() {
                   value={newGroupLevel}
                   onValueChange={(v: any) => setNewGroupLevel(v)}
                 >
-                  <SelectTrigger className="rounded-xl text-xs">
+                  <SelectTrigger className="w-full rounded-xl text-xs">
                     <SelectValue placeholder="Pilih Jenjang" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1236,7 +1244,7 @@ export default function TeacherGroupsPage() {
                   value={newGroupGrade}
                   onValueChange={(v: any) => setNewGroupGrade(v)}
                 >
-                  <SelectTrigger className="rounded-xl text-xs">
+                  <SelectTrigger className="w-full rounded-xl text-xs">
                     <SelectValue placeholder="Pilih Kelas" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1253,38 +1261,140 @@ export default function TeacherGroupsPage() {
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label className="text-xs">Mata Pelajaran yang Diampu</Label>
-                <span className="text-[10px] text-muted-foreground">Pilih 1 atau lebih</span>
+                <Label className="text-xs">Mata Pelajaran</Label>
+                <span className="text-[10px] text-muted-foreground">
+                  ({newGroupSubjects.length}/3)
+                </span>
               </div>
-              <div className="flex flex-wrap gap-1.5 p-2.5 rounded-xl border bg-muted/20">
-                {AVAILABLE_SUBJECTS.map((subj) => {
-                  const isSelected = newGroupSubjects.includes(subj);
-                  return (
-                    <button
-                      type="button"
+
+              <div className="relative">
+                <div
+                  className="min-h-9 h-auto w-full flex flex-wrap items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-input bg-background/50 focus-within:ring-1 focus-within:ring-ring transition-all cursor-text"
+                  onClick={() => {
+                    if (newGroupSubjects.length < 3) {
+                      setIsSubjectDropdownOpen(true);
+                    }
+                  }}
+                >
+                  {newGroupSubjects.map((subj) => (
+                    <Badge
                       key={subj}
-                      onClick={() => {
-                        if (isSelected) {
-                          if (newGroupSubjects.length > 1) {
-                            setNewGroupSubjects(newGroupSubjects.filter((s) => s !== subj));
-                          } else {
-                            toast.error("Minimal pilih 1 mata pelajaran");
+                      className="px-2 py-0.5 rounded-lg text-xs font-medium bg-orange-600 text-white hover:bg-orange-700 flex items-center gap-1 shrink-0"
+                    >
+                      <span>{subj}</span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setNewGroupSubjects(newGroupSubjects.filter((s) => s !== subj));
+                        }}
+                        className="ml-0.5 rounded-full hover:bg-orange-800/60 p-0.5"
+                        aria-label={`Hapus ${subj}`}
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </Badge>
+                  ))}
+
+                  {newGroupSubjects.length < 3 && (
+                    <input
+                      type="text"
+                      placeholder={
+                        newGroupSubjects.length === 0
+                          ? "Ketik atau pilih mata pelajaran..."
+                          : "Tambah mapel..."
+                      }
+                      value={subjectInput}
+                      onFocus={() => setIsSubjectDropdownOpen(true)}
+                      onBlur={() => setTimeout(() => setIsSubjectDropdownOpen(false), 150)}
+                      onChange={(e) => {
+                        setSubjectInput(e.target.value);
+                        setIsSubjectDropdownOpen(true);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Backspace" && subjectInput === "" && newGroupSubjects.length > 0) {
+                          setNewGroupSubjects(newGroupSubjects.slice(0, -1));
+                          return;
+                        }
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          if (newGroupSubjects.length >= 3) {
+                            toast.warning("Maksimal 3 mata pelajaran.");
+                            return;
                           }
-                        } else {
-                          setNewGroupSubjects([...newGroupSubjects, subj]);
+                          const trimmed = subjectInput.trim();
+                          if (!trimmed) return;
+                          const canonical =
+                            AVAILABLE_SUBJECTS.find(
+                              (s) => s.toLowerCase() === trimmed.toLowerCase()
+                            ) || trimmed;
+                          const alreadyAdded = newGroupSubjects.some(
+                            (s) => s.toLowerCase() === canonical.toLowerCase()
+                          );
+                          if (!alreadyAdded) {
+                            setNewGroupSubjects([...newGroupSubjects, canonical]);
+                          }
+                          setSubjectInput("");
+                          setIsSubjectDropdownOpen(false);
                         }
                       }}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all flex items-center gap-1 border ${isSelected
-                        ? "bg-orange-600 text-white border-orange-600 shadow-2xs"
-                        : "bg-background text-muted-foreground hover:text-foreground hover:bg-muted border-border"
-                        }`}
-                    >
-                      <BookOpen className="w-3 h-3" />
-                      <span>{subj}</span>
-                      {isSelected && <span className="ml-0.5 text-[10px]">✓</span>}
-                    </button>
+                      className="flex-1 min-w-[120px] bg-transparent text-xs outline-none placeholder:text-muted-foreground py-0.5"
+                    />
+                  )}
+                </div>
+
+                {isSubjectDropdownOpen && newGroupSubjects.length < 3 && (() => {
+                  const q = subjectInput.trim().toLowerCase();
+                  const filteredOptions = AVAILABLE_SUBJECTS.filter(
+                    (subj) =>
+                      !newGroupSubjects.some((s) => s.toLowerCase() === subj.toLowerCase()) &&
+                      (!q || subj.toLowerCase().includes(q))
                   );
-                })}
+                  const canAddCustom =
+                    Boolean(subjectInput.trim()) &&
+                    !AVAILABLE_SUBJECTS.some((s) => s.toLowerCase() === q) &&
+                    !newGroupSubjects.some((s) => s.toLowerCase() === q);
+
+                  if (filteredOptions.length === 0 && !canAddCustom) return null;
+
+                  return (
+                    <div className="absolute z-50 mt-1 w-full max-h-44 overflow-y-auto rounded-xl border bg-popover p-1 shadow-md">
+                      {filteredOptions.map((subj) => (
+                        <button
+                          key={subj}
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            if (newGroupSubjects.length >= 3) return;
+                            setNewGroupSubjects([...newGroupSubjects, subj]);
+                            setSubjectInput("");
+                            setIsSubjectDropdownOpen(false);
+                          }}
+                          className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs hover:bg-accent hover:text-accent-foreground flex items-center gap-2"
+                        >
+                          <span>{subj}</span>
+                        </button>
+                      ))}
+                      {canAddCustom && (
+                        <button
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            if (newGroupSubjects.length >= 3) return;
+                            const custom = subjectInput.trim();
+                            setNewGroupSubjects([...newGroupSubjects, custom]);
+                            setSubjectInput("");
+                            setIsSubjectDropdownOpen(false);
+                          }}
+                          className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs hover:bg-accent hover:text-accent-foreground flex items-center gap-2 text-orange-600 font-medium"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Tambah &ldquo;{subjectInput.trim()}&rdquo;</span>
+                        </button>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             </div>
 

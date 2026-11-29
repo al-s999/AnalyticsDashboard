@@ -29,6 +29,9 @@ interface CreateTaskPayload {
 
 // ─── GET /api/tasks ────────────────────────────────────────────────────────
 // Mengambil daftar penugasan guru (opsional filter teacher_id, group_id, search, serta pagination page & limit)
+const TASK_LIST_COLUMNS =
+  "id, teacher_id, group_id, group_name, title, quiz_id, quiz_title, question_count, game_id, game_name, subject, task_type, execution_mode, session_id, game_pin, session_status, target_competency, deadline, passing_score, created_at";
+
 export async function GET(request: NextRequest) {
   try {
     const supabase = getSupabaseAdminClient();
@@ -45,7 +48,7 @@ export async function GET(request: NextRequest) {
 
     let query = supabase
       .from("teacher_tasks")
-      .select("*", isPaginated ? { count: "exact" } : undefined)
+      .select(TASK_LIST_COLUMNS, isPaginated ? { count: "exact" } : undefined)
       .is("deleted_at", null)
       .order("created_at", { ascending: false });
 

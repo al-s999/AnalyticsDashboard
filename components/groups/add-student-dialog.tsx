@@ -94,11 +94,11 @@ export function AddStudentDialog({
   const [qrSuccessMessage, setQrSuccessMessage] = useState<string | null>(null);
   const qrTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Link undangan grup kelas
-  const inviteLink =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/join/group/${groupId}`
-      : `https://gameforsmart.com/join/group/${groupId}`;
+  // Link undangan grup kelas (mengarah langsung ke halaman grup di App GameForSmart)
+  const appBaseUrl = (
+    process.env.NEXT_PUBLIC_AUTH_BASE_URL || "https://app.gameforsmart.my.id"
+  ).replace(/\/+$/, "");
+  const inviteLink = `${appBaseUrl}/groups/${groupId}`;
 
   // Search API saat searchQuery berubah
   useEffect(() => {
@@ -242,6 +242,27 @@ export function AddStudentDialog({
     }
   };
 
+  const handleShareWhatsApp = () => {
+    const text = `Yuk gabung ke kelas ${groupName} di GameForSmart: ${inviteLink}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+  };
+
+  const handleShareNative = async () => {
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: `Undangan Kelas ${groupName}`,
+          text: `Gabung ke kelas ${groupName} di GameForSmart`,
+          url: inviteLink
+        });
+        return;
+      } catch (err: any) {
+        if (err?.name === "AbortError") return;
+      }
+    }
+    handleCopyLink();
+  };
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[540px] p-6 rounded-3xl max-h-[90vh] overflow-y-auto">
@@ -262,7 +283,7 @@ export function AddStudentDialog({
         >
           <TabsList className="grid w-full grid-cols-3 rounded-xl mb-4">
             <TabsTrigger value="search" className="flex items-center gap-1.5 text-xs py-2">
-              <Search className="w-3.5 h-3.5" /> Invite Siswa
+              <Search className="w-3.5 h-3.5" /> Invite
             </TabsTrigger>
             <TabsTrigger value="qr" className="flex items-center gap-1.5 text-xs py-2">
               <QrCode className="w-3.5 h-3.5" /> Scan QR
@@ -371,31 +392,17 @@ export function AddStudentDialog({
           </TabsContent>
 
           {/* TAB 3: INVITED LINKS */}
-          <TabsContent value="invite" className="space-y-4 pt-1">
+          <TabsContent value="invite" className="space-y-3 pt-1">
             <div className="p-4 rounded-2xl bg-orange-50/50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-900/40 space-y-3">
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-orange-100 dark:bg-orange-900/60 text-orange-600">
-                  <Share2 className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-foreground">Undang Siswa Melalui Tautan</h4>
-                  <p className="text-xs text-muted-foreground">
-                    Bagikan tautan berikut ke grup WhatsApp kelas atau LMS sekolah.
-                  </p>
-                </div>
+              <div className="rounded-xl border bg-background px-3 py-2.5 text-xs font-mono leading-relaxed break-all select-all text-foreground">
+                {inviteLink}
               </div>
 
-              <div className="space-y-2 pt-1">
-                <label className="text-[11px] font-semibold text-muted-foreground">
-                  Tautan Undangan Grup ({groupName}):
-                </label>
-                <div className="rounded-xl border bg-background px-3 py-2.5 text-xs font-mono leading-relaxed break-all select-all text-foreground">
-                  {inviteLink}
-                </div>
+              <div className="grid grid-cols-3 gap-2">
                 <Button
                   type="button"
                   onClick={handleCopyLink}
-                  className="w-full rounded-xl text-xs gap-1.5 bg-orange-600 hover:bg-orange-700 text-white"
+                  className="rounded-xl text-xs gap-1.5 bg-orange-600 hover:bg-orange-700 text-white"
                 >
                   {hasCopied ? (
                     <>
@@ -403,9 +410,27 @@ export function AddStudentDialog({
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5" /> Salin Link
+                      <Copy className="w-3.5 h-3.5" /> Copy
                     </>
                   )}
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleShareWhatsApp}
+                  className="rounded-xl text-xs gap-1.5 border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10 hover:text-emerald-700 dark:text-emerald-400"
+                >
+                  <Share2 className="w-3.5 h-3.5" /> WhatsApp
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleShareNative}
+                  className="rounded-xl text-xs gap-1.5"
+                >
+                  <Share2 className="w-3.5 h-3.5" /> Lainnya
                 </Button>
               </div>
             </div>

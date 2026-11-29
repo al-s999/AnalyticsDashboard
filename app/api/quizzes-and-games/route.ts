@@ -104,19 +104,27 @@ export async function GET(req: Request) {
   try {
     const supabase = getSupabaseClient();
     const { searchParams } = new URL(req.url);
-    const userId = searchParams.get("userId");
+    const userId = searchParams.get("userId") || searchParams.get("creator_id");
     const gameQuery = (searchParams.get("gameQuery") || "").trim().toLowerCase();
 
     let quizzes = FALLBACK_QUIZZES;
     let games = FALLBACK_GAMES;
 
     try {
-      // 1. Fetch Quizzes (Hanya yang status public atau milik user terkait)
-      const { data: quizzesData, error: qErr } = await supabase
+      // 1. Fetch Quizzes (Filter langsung di WHERE: public atau milik user terkait)
+      let quizQuery = supabase
         .from("quizzes")
         .select("id, title, questions, is_public, creator_id")
         .order("created_at", { ascending: false })
-        .limit(100);
+        .limit(30);
+
+      if (userId) {
+        quizQuery = quizQuery.or(`is_public.eq.true,creator_id.eq.${userId}`);
+      } else {
+        quizQuery = quizQuery.eq("is_public", true);
+      }
+
+      const { data: quizzesData, error: qErr } = await quizQuery;
 
       if (!qErr && Array.isArray(quizzesData) && quizzesData.length > 0) {
         quizzes = quizzesData.map((q: any) => ({
@@ -125,7 +133,7 @@ export async function GET(req: Request) {
           questionCount: Array.isArray(q.questions) ? q.questions.length : 0,
           isPublic: q.is_public === true || q.is_public === "true",
           creatorId: q.creator_id ?? null
-        })).filter((q: any) => q.isPublic).slice(0, 10);
+        }));
       }
     } catch (e) {
       console.warn("Using fallback quizzes due to:", e);

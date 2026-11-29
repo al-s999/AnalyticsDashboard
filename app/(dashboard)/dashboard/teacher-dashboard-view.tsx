@@ -653,6 +653,8 @@ export default function TeacherDashboardPage() {
                         paddingAngle={nonZeroStatusSlices > 1 ? 1.5 : 0}
                         stroke={nonZeroStatusSlices > 1 ? "var(--card)" : "none"}
                         strokeWidth={2}
+                        animationBegin={0}
+                        animationDuration={350}
                       >
                         {statusDistributionData.map((entry) => (
                           <Cell key={entry.key} fill={entry.color} />

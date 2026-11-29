@@ -77,6 +77,8 @@ export function DashboardCategoryChart({
                   outerRadius={75}
                   paddingAngle={2}
                   dataKey="value"
+                  animationBegin={0}
+                  animationDuration={350}
                 >
                   {data.map((entry, index) => (
                     <Cell

@@ -50,7 +50,7 @@ export async function GET(
 
     const { data: group, error: groupError } = await supabase
       .from("groups")
-      .select("id, creator_id, members, grade")
+      .select("id, name, creator_id, members, grade")
       .eq("id", groupId)
       .is("deleted_at", null)
       .single();
@@ -74,6 +74,7 @@ export async function GET(
     if (uniqueMemberIds.length === 0) {
       return NextResponse.json({
         success: true,
+        groupName: group.name,
         students: [],
         pagination: { page, limit, total: 0, totalPages: 1 }
       });
@@ -226,6 +227,7 @@ export async function GET(
 
     return NextResponse.json({
       success: true,
+      groupName: group.name,
       students: finalStudents,
       pagination: { page, limit, total, totalPages }
     });

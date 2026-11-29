@@ -7,6 +7,9 @@ import {
 
 export const dynamic = "force-dynamic";
 
+const TASK_COLUMNS =
+  "id, teacher_id, group_id, group_name, title, quiz_id, quiz_title, question_count, game_id, game_name, subject, task_type, execution_mode, session_id, game_pin, session_status, target_competency, deadline, passing_score, created_at";
+
 // ─── GET /api/tasks/[id] ───────────────────────────────────────────────────
 export async function GET(
   _request: NextRequest,
@@ -18,7 +21,7 @@ export async function GET(
 
     const { data, error } = await supabase
       .from("teacher_tasks")
-      .select("*")
+      .select(TASK_COLUMNS)
       .eq("id", id)
       .is("deleted_at", null)
       .single();
