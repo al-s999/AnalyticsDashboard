@@ -42,22 +42,22 @@ export function DashboardSidebar({ ...props }: React.ComponentProps<typeof Sideb
         return [
           {
             title: "Dashboard",
-            href: "/dashboard/teacher",
+            href: "/dashboard",
             icon: LayoutDashboard,
           },
           {
             title: "Siswa",
-            href: "/dashboard/teacher/groups",
+            href: "/students",
             icon: Users
           },
           {
             title: "Tugas",
-            href: "/dashboard/teacher/tasks",
+            href: "/tasks",
             icon: CheckSquare
           },
           {
             title: "Analisa",
-            href: "/dashboard/teacher/analytics",
+            href: "/analytics",
             icon: BarChart3
           }
         ];

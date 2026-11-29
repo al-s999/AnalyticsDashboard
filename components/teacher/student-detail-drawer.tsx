@@ -127,7 +127,7 @@ export function StudentDetailDrawer({
   const predictedScore = student.predictedExamScore ?? student.accuracyRate ?? 0;
   const isReady = predictedScore >= 75;
   const pendingCount = Math.max(0, student.totalAssignedTasks - student.completedTasksCount);
-  const remedialHref = `/dashboard/teacher/tasks?remedial=1&studentIds=${encodeURIComponent(
+  const remedialHref = `/tasks?remedial=1&studentIds=${encodeURIComponent(
     student.id
   )}${groupId ? `&groupId=${encodeURIComponent(groupId)}` : ""}`;
 
@@ -318,7 +318,7 @@ export function StudentDetailDrawer({
                               {item.type === "prescriptive_remedial" ? "Remedial" : "Tugas"}
                             </Badge>
                             <Link
-                              href={`/dashboard/teacher/tasks/${item.taskId}`}
+                              href={`/tasks/${item.taskId}`}
                               onClick={() => onOpenChange(false)}
                               className="text-xs font-semibold text-foreground hover:text-orange-600 truncate inline-flex items-center gap-1"
                             >

@@ -310,7 +310,7 @@ export default function TaskDetailPage() {
   }, [task, statusFilter, scoreFilter, searchQuery]);
 
   const handleOpenStudentDetail = (studentId: string) => {
-    router.push(`/dashboard/teacher/students/${encodeURIComponent(studentId)}`);
+    router.push(`/students/${encodeURIComponent(studentId)}`);
   };
 
   const handleStartSession = async (selection?: CreateRoomSelection) => {
@@ -522,7 +522,7 @@ export default function TaskDetailPage() {
       await deleteTeacherTask(task.id);
       toast.success("Tugas berhasil dihapus.");
       setIsDeleteConfirmOpen(false);
-      router.push("/dashboard/teacher/tasks");
+      router.push("/tasks");
     } catch (err: any) {
       toast.error(err?.message || "Gagal menghapus tugas.");
     } finally {
@@ -602,7 +602,7 @@ export default function TaskDetailPage() {
       setIsRemedialOpen(false);
       toast.success(`Tugas remedial "${remedialTitle.trim()}" berhasil dibuat!`);
       if (createdTasks[0]?.id) {
-        router.push(`/dashboard/teacher/tasks/${encodeURIComponent(createdTasks[0].id)}`);
+        router.push(`/tasks/${encodeURIComponent(createdTasks[0].id)}`);
       }
     } catch (err: any) {
       toast.error(err?.message || "Gagal membuat tugas remedial.");
@@ -645,7 +645,7 @@ export default function TaskDetailPage() {
         <p className="text-xs text-muted-foreground">
           Tugas mungkin telah dihapus atau ID tugas tidak valid.
         </p>
-        <Link href="/dashboard/teacher/tasks">
+        <Link href="/tasks">
           <Button size="sm" variant="outline" className="rounded-xl text-xs">
             Kembali
           </Button>
@@ -665,7 +665,7 @@ export default function TaskDetailPage() {
       (task.sessionStatus !== "finished" || !hideFinishedBanner)
   );
 
-  const remedialUrl = `/dashboard/teacher/tasks?remedial=1&groupId=${encodeURIComponent(
+  const remedialUrl = `/tasks?remedial=1&groupId=${encodeURIComponent(
     task.groupId
   )}&studentIds=${encodeURIComponent(stats.belowKkmIds.join(","))}&title=${encodeURIComponent(
     `Remedial: ${task.title}`
@@ -677,7 +677,7 @@ export default function TaskDetailPage() {
       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
         <div className="space-y-1.5">
           <Link
-            href="/dashboard/teacher/tasks"
+            href="/tasks"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -1136,7 +1136,7 @@ export default function TaskDetailPage() {
                               {remindingStudentId === sub.studentId ? "Mengirim..." : "Ingatkan"}
                             </Button>
                           ) : (
-                            <Link href={`/dashboard/teacher/students/${encodeURIComponent(sub.studentId)}`}>
+                            <Link href={`/students/${encodeURIComponent(sub.studentId)}`}>
                               <Button
                                 size="sm"
                                 variant="ghost"

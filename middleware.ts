@@ -34,11 +34,11 @@ export function middleware(request: NextRequest) {
     } else if (userRole?.startsWith("dinas")) {
       return NextResponse.redirect(new URL("/dashboard/dinas", request.url));
     } else {
-      return NextResponse.redirect(new URL("/dashboard/teacher", request.url));
+      return NextResponse.redirect(new URL("/dashboard", request.url));
     }
   }
 
-  // 2. Rute `/dashboard` index -> redirect ke homePath role atau `/login`
+  // 2. Rute `/dashboard` index -> teacher tetap di `/dashboard`, role lain redirect ke homePath
   if (pathname === "/dashboard") {
     if (!isAuthenticated) {
       return NextResponse.redirect(new URL("/login", request.url));
@@ -47,29 +47,36 @@ export function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL("/dashboard/school", request.url));
     } else if (userRole?.startsWith("dinas")) {
       return NextResponse.redirect(new URL("/dashboard/dinas", request.url));
-    } else {
-      return NextResponse.redirect(new URL("/dashboard/teacher", request.url));
     }
+    return NextResponse.next();
   }
 
-  // 3. Rute yang membutuhkan login `/dashboard/*`
-  if (pathname.startsWith("/dashboard/")) {
+  // 3. Rute yang membutuhkan login (`/dashboard/*`, `/students*`, `/tasks*`, `/analytics*`)
+  const isTeacherSubRoute =
+    pathname === "/students" ||
+    pathname.startsWith("/students/") ||
+    pathname === "/tasks" ||
+    pathname.startsWith("/tasks/") ||
+    pathname === "/analytics" ||
+    pathname.startsWith("/analytics/");
+
+  if (pathname.startsWith("/dashboard/") || isTeacherSubRoute) {
     if (!isAuthenticated) {
       return NextResponse.redirect(new URL("/login", request.url));
     }
 
     // Role-based route access control
     if (userRole) {
-      if (pathname.startsWith("/dashboard/teacher") && userRole !== "teacher") {
+      if (isTeacherSubRoute && userRole !== "teacher") {
         const dest = userRole === "school_admin" ? "/dashboard/school" : "/dashboard/dinas";
         return NextResponse.redirect(new URL(dest, request.url));
       }
       if (pathname.startsWith("/dashboard/school") && userRole !== "school_admin") {
-        const dest = userRole === "teacher" ? "/dashboard/teacher" : "/dashboard/dinas";
+        const dest = userRole === "teacher" ? "/dashboard" : "/dashboard/dinas";
         return NextResponse.redirect(new URL(dest, request.url));
       }
       if (pathname.startsWith("/dashboard/dinas") && !userRole.startsWith("dinas")) {
-        const dest = userRole === "school_admin" ? "/dashboard/school" : "/dashboard/teacher";
+        const dest = userRole === "school_admin" ? "/dashboard/school" : "/dashboard";
         return NextResponse.redirect(new URL(dest, request.url));
       }
     }
@@ -82,7 +89,7 @@ export function middleware(request: NextRequest) {
     } else if (userRole?.startsWith("dinas")) {
       return NextResponse.redirect(new URL("/dashboard/dinas", request.url));
     } else {
-      return NextResponse.redirect(new URL("/dashboard/teacher", request.url));
+      return NextResponse.redirect(new URL("/dashboard", request.url));
     }
   }
 
@@ -90,6 +97,17 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/login", "/dashboard", "/dashboard/:path*"]
+  matcher: [
+    "/",
+    "/login",
+    "/dashboard",
+    "/dashboard/:path*",
+    "/students",
+    "/students/:path*",
+    "/tasks",
+    "/tasks/:path*",
+    "/analytics",
+    "/analytics/:path*"
+  ]
 };
 

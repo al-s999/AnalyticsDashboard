@@ -261,7 +261,7 @@ export function AnalyticsAuthProvider({ children }: { children: React.ReactNode 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(result.user));
 
       // Arahkan ke rute dashboard sesuai role
-      router.push(result.homePath || ROLE_LABELS[result.role as UserRole]?.homePath || "/dashboard/teacher");
+      router.push(result.homePath || ROLE_LABELS[result.role as UserRole]?.homePath || "/dashboard");
       return true;
     } finally {
       setIsLoading(false);

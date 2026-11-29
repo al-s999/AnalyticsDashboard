@@ -236,7 +236,7 @@ export default function TeacherAnalyticsPage() {
   }, [scopedStudents, readinessFilter, searchQuery]);
 
   const notReadyIds = notReadyStudents.map((item) => item.student.id).join(",");
-  const remedialHref = `/dashboard/teacher/tasks?remedial=1${
+  const remedialHref = `/tasks?remedial=1${
     selectedGroupId !== "all" ? `&groupId=${encodeURIComponent(selectedGroupId)}` : ""
   }${notReadyIds ? `&studentIds=${encodeURIComponent(notReadyIds)}` : ""}&title=${encodeURIComponent(
     "Remedial Kesiapan Ujian"
@@ -577,7 +577,7 @@ export default function TeacherAnalyticsPage() {
                             className="hover:bg-muted/30 transition-colors cursor-pointer"
                             onClick={() =>
                               router.push(
-                                `/dashboard/teacher/students/${encodeURIComponent(std.id)}`
+                                `/students/${encodeURIComponent(std.id)}`
                               )
                             }
                           >
@@ -620,7 +620,7 @@ export default function TeacherAnalyticsPage() {
                             <td className="p-3 pr-5 text-right" onClick={(e) => e.stopPropagation()}>
                               <div className="inline-flex items-center gap-1.5">
                                 <Link
-                                  href={`/dashboard/teacher/students/${encodeURIComponent(
+                                  href={`/students/${encodeURIComponent(
                                     std.id
                                   )}`}
                                 >
@@ -634,7 +634,7 @@ export default function TeacherAnalyticsPage() {
                                 </Link>
                                 {!isReady && (
                                   <Link
-                                    href={`/dashboard/teacher/tasks?remedial=1&groupId=${encodeURIComponent(
+                                    href={`/tasks?remedial=1&groupId=${encodeURIComponent(
                                       groupId
                                     )}&studentIds=${encodeURIComponent(std.id)}`}
                                   >

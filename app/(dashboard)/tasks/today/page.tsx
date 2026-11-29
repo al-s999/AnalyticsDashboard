@@ -83,7 +83,7 @@ export default function TodayTasksPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1">
           <Link
-            href="/dashboard/teacher/tasks"
+            href="/tasks"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -250,7 +250,7 @@ export default function TodayTasksPage() {
                         <Clock className="w-3.5 h-3.5 text-orange-500" />
                         {task.deadline}
                       </span>
-                      <Link href={`/dashboard/teacher/tasks/${task.id}`}>
+                      <Link href={`/tasks/${task.id}`}>
                         <Button
                           size="sm"
                           variant="outline"

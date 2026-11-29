@@ -223,7 +223,7 @@ export default function StudentDetailPage() {
   const predictedScore = student.predictedExamScore ?? student.accuracyRate ?? 0;
   const isReady = predictedScore >= 75;
   const pendingCount = Math.max(0, student.totalAssignedTasks - student.completedTasksCount);
-  const remedialHref = `/dashboard/teacher/tasks?remedial=1&studentIds=${encodeURIComponent(
+  const remedialHref = `/tasks?remedial=1&studentIds=${encodeURIComponent(
     student.id
   )}${groupInfo?.id ? `&groupId=${encodeURIComponent(groupInfo.id)}` : ""}`;
 
@@ -435,7 +435,7 @@ export default function StudentDetailPage() {
                       <TableRow key={item.taskId} className="hover:bg-muted/30 transition-colors text-xs">
                         <TableCell className="pl-5 py-3">
                           <Link
-                            href={`/dashboard/teacher/tasks/${item.taskId}`}
+                            href={`/tasks/${item.taskId}`}
                             className="font-semibold text-foreground hover:text-orange-600 inline-flex items-center gap-1"
                           >
                             <span>{item.title}</span>

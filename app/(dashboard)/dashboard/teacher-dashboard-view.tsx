@@ -463,14 +463,14 @@ export default function TeacherDashboardPage() {
     {
       title: "Analisa",
       description: "Analisis penguasaan materi, prediksi skor & remedial",
-      href: "/dashboard/teacher/analytics",
+      href: "/analytics",
       icon: BarChart3,
       color: "yellow"
     },
     {
       title: "Kelola Siswa",
       description: "Atur daftar siswa, tahun ajaran & mapel",
-      href: "/dashboard/teacher/groups",
+      href: "/students",
       icon: Users,
       color: "emerald"
     }
@@ -683,7 +683,7 @@ export default function TeacherDashboardPage() {
 
           <div className="px-4 pb-4 pt-1">
             <Link
-              href="/dashboard/teacher/analytics"
+              href="/analytics"
               className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:text-orange-700"
             >
               <span>Lihat Semua</span>
@@ -731,7 +731,7 @@ export default function TeacherDashboardPage() {
                       </div>
 
                       <Link
-                        href={`/dashboard/teacher/tasks?remedial=1&groupId=${encodeURIComponent(
+                        href={`/tasks?remedial=1&groupId=${encodeURIComponent(
                           selectedGroupId
                         )}&studentIds=${encodeURIComponent(std.id)}`}
                         className="shrink-0"
@@ -752,7 +752,7 @@ export default function TeacherDashboardPage() {
 
           <div className="px-4 pb-4 pt-2">
             <Link
-              href="/dashboard/teacher/groups"
+              href="/students"
               className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:text-orange-700"
             >
               <span>Lihat Semua</span>
@@ -804,7 +804,7 @@ export default function TeacherDashboardPage() {
                             {t.type === "prescriptive_remedial" ? "Remedial" : "Tugas"}
                           </Badge>
                           <Link
-                            href={`/dashboard/teacher/tasks/${t.id}`}
+                            href={`/tasks/${t.id}`}
                             className="text-xs font-semibold text-foreground hover:text-orange-600 line-clamp-1 block mt-0.5 transition-colors"
                           >
                             {t.title}
@@ -829,7 +829,7 @@ export default function TeacherDashboardPage() {
                           <strong className="text-foreground">{t.averageScore ? `${t.averageScore}` : "-"}</strong>
                         </span>
                         <Link
-                          href="/dashboard/teacher/tasks"
+                          href="/tasks"
                           className="text-orange-600 hover:text-orange-700 font-semibold flex items-center gap-0.5"
                         >
                           <span>Detail</span>
@@ -845,7 +845,7 @@ export default function TeacherDashboardPage() {
 
           <div className="px-4 pb-4 pt-1">
             <Link
-              href="/dashboard/teacher/tasks"
+              href="/tasks"
               className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:text-orange-700"
             >
               <span>Lihat Semua</span>
@@ -888,7 +888,7 @@ export default function TeacherDashboardPage() {
                             {t.type === "prescriptive_remedial" ? "Remedial" : "Tugas"}
                           </Badge>
                           <Link
-                            href={`/dashboard/teacher/tasks/${t.id}`}
+                            href={`/tasks/${t.id}`}
                             className="text-xs font-semibold text-foreground hover:text-orange-600 line-clamp-1 block mt-0.5 transition-colors"
                           >
                             {t.title}
@@ -916,7 +916,7 @@ export default function TeacherDashboardPage() {
                           <strong className="text-foreground">{t.averageScore ? `${t.averageScore}` : "-"}</strong>
                         </span>
                         <Link
-                          href="/dashboard/teacher/tasks"
+                          href="/tasks"
                           className="text-orange-600 hover:text-orange-700 font-semibold flex items-center gap-0.5"
                         >
                           <span>Detail</span>
@@ -932,7 +932,7 @@ export default function TeacherDashboardPage() {
 
           <div className="px-4 pb-4 pt-1">
             <Link
-              href="/dashboard/teacher/tasks"
+              href="/tasks"
               className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:text-orange-700"
             >
               <span>Lihat Semua</span>

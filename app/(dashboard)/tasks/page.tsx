@@ -764,7 +764,7 @@ export default function TeacherTasksPage() {
             </Badge>
           </div>
           <Link
-            href="/dashboard/teacher/tasks/today"
+            href="/tasks/today"
             className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:text-orange-700"
           >
             <span>Lihat Semua</span>
@@ -797,7 +797,7 @@ export default function TeacherTasksPage() {
                 return (
                   <Link
                     key={task.id}
-                    href={`/dashboard/teacher/tasks/${task.id}`}
+                    href={`/tasks/${task.id}`}
                     className="p-4 rounded-2xl border transition-all text-left flex flex-col justify-between gap-3 shadow-2xs bg-card hover:border-orange-300 dark:hover:border-orange-800"
                   >
                     <div className="space-y-2">
@@ -1020,7 +1020,7 @@ export default function TeacherTasksPage() {
                         </TableCell>
                         <TableCell>
                           <Link
-                            href={`/dashboard/teacher/tasks/${task.id}`}
+                            href={`/tasks/${task.id}`}
                             className="font-bold text-foreground hover:text-orange-600 transition-colors"
                           >
                             {task.title}
@@ -1082,7 +1082,7 @@ export default function TeacherTasksPage() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-44 rounded-xl text-xs">
                               <DropdownMenuItem asChild className="cursor-pointer gap-2 py-1.5">
-                                <Link href={`/dashboard/teacher/tasks/${task.id}`}>
+                                <Link href={`/tasks/${task.id}`}>
                                   <Eye className="w-3.5 h-3.5 text-blue-600" />
                                   <span>Detail</span>
                                 </Link>

@@ -40,7 +40,7 @@ function LoginFormInner() {
   // Jika sudah login, langsung alihkan ke halaman dashboard sesuai role
   useEffect(() => {
     if (!isLoading && user) {
-      const targetPath = ROLE_LABELS[role]?.homePath || "/dashboard/teacher";
+      const targetPath = ROLE_LABELS[role]?.homePath || "/dashboard";
       router.replace(targetPath);
     }
   }, [isLoading, user, role, router]);

@@ -24,12 +24,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     if (!isLoading && user) {
       // Role-based protection:
       // Pastikan pengguna hanya mengakses halaman yang sesuai dengan perannya
-      const isTeacherRoute = pathname.startsWith("/dashboard/teacher");
+      const isTeacherRoute =
+        pathname === "/dashboard" ||
+        pathname === "/students" ||
+        pathname.startsWith("/students/") ||
+        pathname === "/tasks" ||
+        pathname.startsWith("/tasks/") ||
+        pathname === "/analytics" ||
+        pathname.startsWith("/analytics/");
       const isSchoolRoute = pathname.startsWith("/dashboard/school");
       const isDinasRoute = pathname.startsWith("/dashboard/dinas");
 
       if (isTeacherRoute && role !== "teacher") {
-        router.replace(ROLE_LABELS[role]?.homePath || "/dashboard/teacher");
+        router.replace(ROLE_LABELS[role]?.homePath || "/dashboard");
       } else if (isSchoolRoute && role !== "school_admin") {
         router.replace(ROLE_LABELS[role]?.homePath || "/dashboard/school");
       } else if (isDinasRoute && !role.startsWith("dinas")) {

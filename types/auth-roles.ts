@@ -31,7 +31,7 @@ export const ROLE_LABELS: Record<UserRole, { title: string; badge: string; descr
     title: "Guru Pengampu (Teacher)",
     badge: "Teacher",
     description: "Monitoring kelas dan grup binaan, penugasan materi, dan intervensi remedial per siswa.",
-    homePath: "/dashboard/teacher"
+    homePath: "/dashboard"
   },
   school_admin: {
     title: "Pengelola Satuan Pendidikan (School Admin)",

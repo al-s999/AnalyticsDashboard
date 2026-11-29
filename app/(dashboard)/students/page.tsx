@@ -852,7 +852,7 @@ export default function TeacherGroupsPage() {
                       className="h-8 px-3 text-xs rounded-xl gap-1.5 bg-orange-600 hover:bg-orange-700 text-white"
                     >
                       <Link
-                        href={`/dashboard/teacher/tasks?remedial=1&groupId=${encodeURIComponent(
+                        href={`/tasks?remedial=1&groupId=${encodeURIComponent(
                           currentGroup?.id || ""
                         )}&studentIds=${encodeURIComponent(
                           remedialSelectedStudents.map((s) => s.id).join(",")
@@ -994,7 +994,7 @@ export default function TeacherGroupsPage() {
                             className={`hover:bg-muted/30 transition-colors cursor-pointer ${isSelected ? "bg-orange-50/40 dark:bg-orange-950/15" : ""
                               }`}
                             onClick={() =>
-                              router.push(`/dashboard/teacher/students/${encodeURIComponent(student.id)}`)
+                              router.push(`/students/${encodeURIComponent(student.id)}`)
                             }
                           >
                             {/* Checkbox Pilihan */}
@@ -1106,7 +1106,7 @@ export default function TeacherGroupsPage() {
                                   <DropdownMenuContent align="end" className="w-44 rounded-xl">
                                     <DropdownMenuItem asChild>
                                       <Link
-                                        href={`/dashboard/teacher/students/${encodeURIComponent(
+                                        href={`/students/${encodeURIComponent(
                                           student.id
                                         )}`}
                                         className="cursor-pointer flex items-center gap-2 text-xs"
@@ -1120,7 +1120,7 @@ export default function TeacherGroupsPage() {
                                     {!isSelesai && (
                                       <DropdownMenuItem asChild>
                                         <Link
-                                          href={`/dashboard/teacher/tasks?remedial=1&groupId=${encodeURIComponent(
+                                          href={`/tasks?remedial=1&groupId=${encodeURIComponent(
                                             currentGroup?.id || ""
                                           )}&studentIds=${encodeURIComponent(student.id)}`}
                                           className="cursor-pointer flex items-center gap-2 text-xs text-orange-600 focus:text-orange-600 focus:bg-orange-50 dark:focus:bg-orange-950/40"
